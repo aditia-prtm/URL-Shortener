@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Dasbor - Pemendek URL{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Buat Link Pendek</h1>
+    <p class="subtitle">Tempel URL panjang dan tambahkan kode custom jika diperlukan.</p>
+
+    <form action="{{ url_for('index') }}" method="post" class="stack-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+            <label for="original_url">URL Asli</label>
+            <input
+                type="url"
+                id="original_url"
+                name="original_url"
+                placeholder="https://contoh.com/artikel-panjang"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label for="custom_code">Kode Custom (opsional)</label>
+            <input
+                type="text"
+                id="custom_code"
+                name="custom_code"
+                placeholder="Misal: promo-2026 (kosongkan untuk kode acak)"
+                pattern="[A-Za-z0-9-]+"
+                title="Hanya huruf, angka, dan tanda hubung (-)"
+            >
+            <small class="hint">Hanya huruf, angka, dan tanda hubung (-). Jika kosong, kode 6 karakter acak akan dibuat otomatis.</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Pendekkan URL</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="section-header">
+        <h2>Daftar Semua Link</h2>
+        <span class="badge">{{ links|length }} link</span>
+    </div>
+
+    {% if links %}
+    <div class="table-wrap">
+        <table class="link-table">
+            <thead>
+                <tr>
+                    <th>Link Pendek</th>
+                    <th>URL Asli</th>
+                    <th>Klik</th>
+                    <th>Tanggal Dibuat</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for link in links %}
+                <tr>
+                    <td data-label="Link Pendek">
+                        <a href="{{ url_for('redirect_to_url', kode=link['code']) }}" target="_blank" rel="noopener noreferrer" class="short-link">
+                            /{{ link['code'] }}
+                        </a>
+                    </td>
+                    <td data-label="URL Asli" class="url-cell">
+                        <a href="{{ link['original_url'] }}" target="_blank" rel="noopener noreferrer" class="original-url">
+                            {{ link['original_url'] }}
+                        </a>
+                    </td>
+                    <td data-label="Klik">{{ link['clicks'] }}</td>
+                    <td data-label="Tanggal Dibuat">{{ link['created_at'] }}</td>
+                    <td data-label="Aksi">
+                        <form action="{{ url_for('delete_link', link_id=link['id']) }}" method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">Belum ada link yang dibuat. Mulai dengan mengisi formulir di atas.</p>
+    {% endif %}
+</section>
+{% endblock %}
